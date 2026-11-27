@@ -8,3 +8,5 @@ android/.idea/
 # Never commit signing keys
 *.jks
 *.keystore
+.vercel
+.env*

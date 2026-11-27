@@ -2,7 +2,7 @@
 
 Web app para controlar con SMS o WhatsApp el móvil de un familiar que usa NexElder. Los datos (teléfono y PIN) se guardan solo en el dispositivo de quien la usa; la app no envía nada a ningún servidor.
 
-- **Web (iPhone y cualquier navegador):** https://matias89c.github.io/nexelder-cuidador/ — funciona sin conexión una vez abierta.
+- **Web (iPhone y cualquier navegador):** https://nexelder.vercel.app/ (copia en https://matias89c.github.io/nexelder-cuidador/) — funciona sin conexión una vez abierta.
 - **Android:** app nativa en `android/`, que empaqueta esta misma web. El APK release se compila en GitHub Actions (pestaña *Actions → Android APK*).
 
 ## Estructura

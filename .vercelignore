@@ -1,0 +1,4 @@
+# Only the web panel goes to Vercel
+android
+.github
+README.md
