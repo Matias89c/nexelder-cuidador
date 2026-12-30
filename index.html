@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Nothing is loaded from elsewhere: only this page, its fonts and icons. Links to SMS and WhatsApp still open. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-NagspWWI09rRm1v+I+UwlIJUT3iDd0Ypq3zBNU3qu6o='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cuidador">
@@ -188,6 +189,8 @@ h1 { margin: 0; font: 700 32px/1.1 var(--font-display); letter-spacing: -.02em; 
 .field-solo { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
 .field-solo input { font: 400 17px var(--font); color: var(--fg); background: var(--fill); border: 0; border-radius: 12px; padding: 12px 14px; min-height: 48px; width: 100%; outline: none; }
 .field-solo input:focus { box-shadow: 0 0 0 2px var(--accent); }
+.remember { display: flex; align-items: flex-start; gap: 12px; margin: 0 16px; font-size: 15px; line-height: 1.5; }
+.remember input { flex: 0 0 20px; width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); }
 .group-note { margin: -6px 16px 0; font-size: 13px; color: var(--muted); }
 .err, .sheet .err { color: var(--danger); font-size: 14px; font-weight: 600; min-height: 1.2em; margin: 0 4px; }
 
@@ -223,16 +226,16 @@ h1 { margin: 0; font: 700 32px/1.1 var(--font-display); letter-spacing: -.02em; 
     <div class="avatar" id="avatar" aria-hidden="true">M</div>
     <div>
       <h1 id="who">Mamá</h1>
-      <p class="sub" id="sub">600 111 222</p>
+      <p class="sub" id="sub">Sin teléfono configurado</p>
     </div>
     <div class="actions">
-      <a class="btn action" id="call" href="tel:+34600111222">
+      <a class="btn action" id="call" aria-disabled="true">
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg>Llamar
       </a>
-      <a class="btn action" id="message" href="sms:+34600111222">
+      <a class="btn action" id="message" aria-disabled="true">
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bubble"/></svg>Mensaje
       </a>
-      <a class="btn action" id="whatsapp" href="https://wa.me/34600111222" target="_blank" rel="noopener">
+      <a class="btn action" id="whatsapp" aria-disabled="true" target="_blank" rel="noopener noreferrer">
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp
       </a>
     </div>
@@ -240,7 +243,7 @@ h1 { margin: 0; font: 700 32px/1.1 var(--font-display); letter-spacing: -.02em; 
 
   <div class="banner glass" id="demo">
     <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
-    <span><strong>Datos de ejemplo.</strong> Toca «Configurar» y escribe el teléfono y el PIN de tu familiar. Se guardan solo en <span class="device">este iPhone</span>.</span>
+    <span id="config-message">Datos de ejemplo. Toca «Configurar» e introduce el teléfono y el PIN de tu familiar.</span>
   </div>
 
   <div class="channel">
@@ -298,19 +301,21 @@ h1 { margin: 0; font: 700 32px/1.1 var(--font-display); letter-spacing: -.02em; 
     <div class="group">
       <label for="f-name">Nombre <input id="f-name" autocomplete="off" placeholder="Mamá" maxlength="30"></label>
       <label for="f-phone">Teléfono <input id="f-phone" type="tel" inputmode="tel" autocomplete="off" placeholder="600 111 222"></label>
-      <label for="f-pin">PIN remoto <input id="f-pin" inputmode="numeric" autocomplete="off" placeholder="4821" maxlength="8"></label>
+      <label for="f-pin">PIN remoto <input id="f-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="4821" maxlength="8"></label>
     </div>
     <div class="group">
       <label for="f-family">Familiares <input id="f-family" autocomplete="off" placeholder="Ana, Luis"></label>
     </div>
     <p class="group-note">Los familiares de su inicio, separados por comas.</p>
+    <label class="remember"><input type="checkbox" id="f-remember"> Recordar teléfono, nombre y familiares en este dispositivo privado (opcional).</label>
+    <p class="group-note">El PIN solo se mantiene en esta página mientras la usas. Al volver a abrirla, tendrás que introducirlo.</p>
     <p class="err" id="setup-error" aria-live="assertive"></p>
-    <button class="btn primary" type="submit"><span>Guardar en <span class="device">este iPhone</span></span></button>
+    <button class="btn primary" type="submit"><span>Activar órdenes</span></button>
     <div class="row">
       <button class="secondary" data-close type="button">Cancelar</button>
       <button class="secondary danger" id="setup-clear" type="button">Borrar datos</button>
     </div>
-    <p class="note" id="setup-note">Los datos no salen de <span class="device">este iPhone</span>.</p>
+    <p class="note" id="setup-note">El navegador no guarda el PIN. Los mensajes preparados se comparten únicamente al abrir SMS o WhatsApp.</p>
   </form>
 </section>
 
@@ -335,9 +340,10 @@ h1 { margin: 0; font: 700 32px/1.1 var(--font-display); letter-spacing: -.02em; 
 <script>
 (function () {
   "use strict";
-  var KEY = "nexelder-cuidador";
+  var LEGACY_KEY = "nexelder-cuidador";
+  var PROFILE_KEY = "nexelder-cuidador-profile-v2";
   var CHANNEL_KEY = "nexelder-cuidador-canal";
-  var EXAMPLE = { name: "Mamá", phone: "+34600111222", pin: "4821", family: ["Ana", "Luis"] };
+  var EXAMPLE = { name: "Mamá", phone: "", pin: "4821", family: ["Ana", "Luis"] };
   // The Android app injects window.NexAndroid; everything else is a browser.
   var native = window.NexAndroid || null;
   var isIOS = !native && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
@@ -366,17 +372,45 @@ h1 { margin: 0; font: 700 32px/1.1 var(--font-display); letter-spacing: -.02em; 
   var el = {};
   ["navbar", "nav-title", "avatar", "who", "sub", "demo", "call", "message", "whatsapp", "channel", "channel-note", "orders-title", "grid",
    "shade", "sheet", "sheet-ic", "sheet-title", "sheet-text", "person-picker", "chips", "person-name", "mode", "sms-text", "sms-to",
-   "send", "copy", "sheet-note", "setup", "setup-form", "f-name", "f-phone", "f-pin", "f-family", "setup-error", "setup-clear",
+   "send", "copy", "sheet-note", "setup", "setup-form", "f-name", "f-phone", "f-pin", "f-family", "f-remember", "config-message", "setup-error", "setup-clear",
    "open-setup", "toast", "toast-text"].forEach(function (id) { el[id] = document.getElementById(id); });
 
   function store(fn, fallback) { try { return fn(localStorage); } catch (e) { return fallback; } }
+  function demoConfig() {
+    return { name: EXAMPLE.name, phone: EXAMPLE.phone, pin: EXAMPLE.pin, family: EXAMPLE.family.slice(), example: true, remember: false };
+  }
+  function validProfile(v) {
+    if (!v || typeof v !== "object" || typeof v.phone !== "string" || cleanPhone(v.phone) !== v.phone) return null;
+    var name = typeof v.name === "string" ? v.name.trim().slice(0, 30) : "";
+    var family = Array.isArray(v.family) ? v.family.filter(function (n) { return typeof n === "string"; }).map(function (n) { return n.trim().slice(0, 80); }).filter(Boolean).slice(0, 6) : [];
+    return { name: name || "Tu familiar", phone: v.phone, pin: "", family: family, example: false, remember: false };
+  }
   function readConfig() {
-    var v = store(function (s) { var raw = s.getItem(KEY); return raw ? JSON.parse(raw) : null; }, null);
-    if (v && v.phone && v.pin) return { name: v.name || "Tu familiar", phone: v.phone, pin: v.pin, family: v.family || [], example: false };
-    return { name: EXAMPLE.name, phone: EXAMPLE.phone, pin: EXAMPLE.pin, family: EXAMPLE.family.slice(), example: true };
+    return store(function (s) {
+      var old = s.getItem(LEGACY_KEY);
+      s.removeItem(LEGACY_KEY);
+      var raw = s.getItem(PROFILE_KEY), remembered = null;
+      try { remembered = raw && JSON.parse(raw); } catch (e) { /* invalid */ }
+      var profile = remembered && remembered.version === 2 && remembered.remember === true && validProfile(remembered);
+      if (profile) {
+        profile.remember = true;
+        s.setItem(PROFILE_KEY, JSON.stringify({ version: 2, remember: true, name: profile.name, phone: profile.phone, family: profile.family }));
+        return profile;
+      }
+      if (raw) s.removeItem(PROFILE_KEY);
+      var legacy = null;
+      try { legacy = old && JSON.parse(old); } catch (e) { /* invalid */ }
+      if (legacy && typeof legacy.pin === "string" && /^\d{4,8}$/.test(legacy.pin)) return validProfile(legacy) || demoConfig();
+      return demoConfig();
+    }, demoConfig());
   }
   function writeConfig(c) {
-    return store(function (s) { s.setItem(KEY, JSON.stringify({ name: c.name, phone: c.phone, pin: c.pin, family: c.family })); return true; }, false);
+    return store(function (s) {
+      s.removeItem(LEGACY_KEY);
+      if (c.remember) s.setItem(PROFILE_KEY, JSON.stringify({ version: 2, remember: true, name: c.name, phone: c.phone, family: c.family }));
+      else s.removeItem(PROFILE_KEY);
+      return true;
+    }, false);
   }
 
   // Phone helpers mirror NexElder's PhoneNumbers: 9-15 digits, optional leading +; Spanish numbers shown in groups of three.
@@ -481,11 +515,14 @@ h1 { margin: 0; font: 700 32px/1.1 var(--font-display); letter-spacing: -.02em; 
     el.who.textContent = cfg.name;
     el["nav-title"].textContent = cfg.name;
     el.avatar.textContent = initials(cfg.name);
-    el.sub.textContent = showPhone(cfg.phone) + " · PIN " + cfg.pin.replace(/./g, "•");
-    el.demo.hidden = !cfg.example;
-    el.call.href = "tel:" + cfg.phone;
-    el.message.href = smsHref(cfg.phone, "");
-    el.whatsapp.href = waHref(cfg.phone, "");
+    el.sub.textContent = cfg.example ? "Sin teléfono configurado" : showPhone(cfg.phone) + (cfg.pin ? " · Órdenes activas" : " · Órdenes bloqueadas");
+    el.demo.hidden = !cfg.example && !!cfg.pin;
+    el["config-message"].textContent = cfg.example ? "Datos de ejemplo. Toca «Configurar» e introduce el teléfono y el PIN de tu familiar." : "Introduce el PIN en Configurar para activar las órdenes. No se guarda de forma permanente.";
+    [["call", "tel:" + cfg.phone], ["message", smsHref(cfg.phone, "")], ["whatsapp", waHref(cfg.phone, "")]].forEach(function (item) {
+      var link = el[item[0]];
+      link.setAttribute("aria-disabled", cfg.example ? "true" : "false");
+      if (cfg.example) link.removeAttribute("href"); else link.href = item[1];
+    });
   }
 
   function updateSheet() {
@@ -495,13 +532,16 @@ h1 { margin: 0; font: 700 32px/1.1 var(--font-display); letter-spacing: -.02em; 
     var body = smsBody(isButton ? mode : current.cmd, who);
     var ready = !isButton || who.length > 0;
     var wa = channel === "wa";
-    el["sms-text"].textContent = ready ? body : "Elige a quién";
-    el["sms-to"].textContent = showPhone(cfg.phone);
-    el.send.href = ready ? (wa ? waHref(cfg.phone, body) : smsHref(cfg.phone, body)) : "#";
-    if (wa) { el.send.target = "_blank"; el.send.rel = "noopener"; } else { el.send.removeAttribute("target"); }
+    el["sms-text"].textContent = !cfg.example && !cfg.pin ? "Introduce el PIN en Configurar" : ready ? body : "Elige a quién";
+    el["sms-to"].textContent = cfg.example ? "Sin destinatario (demostración)" : showPhone(cfg.phone);
+    var enabled = ready && !cfg.example && !!cfg.pin;
+    if (enabled) el.send.href = wa ? waHref(cfg.phone, body) : smsHref(cfg.phone, body);
+    else el.send.removeAttribute("href");
+    el.copy.disabled = !enabled;
+    if (wa && enabled) { el.send.target = "_blank"; el.send.rel = "noopener noreferrer"; } else { el.send.removeAttribute("target"); }
     el.send.textContent = wa ? "Abrir WhatsApp con el texto" : "Abrir Mensajes con el texto";
-    el.send.setAttribute("aria-disabled", ready ? "false" : "true");
-    el["sheet-note"].textContent = wa
+    el.send.setAttribute("aria-disabled", enabled ? "false" : "true");
+    el["sheet-note"].textContent = cfg.example ? "Demostración: configura el teléfono y PIN reales para poder enviar o copiar órdenes." : !cfg.pin ? "Por seguridad, activa las órdenes en Configurar introduciendo el PIN." : wa
       ? "En WhatsApp, toca enviar. NexElder te responde en el mismo chat (o por SMS si no puede)."
       : "En Mensajes, toca enviar. Si Mensajes no se abre, copia el texto y envíalo al número de arriba.";
   }
@@ -531,24 +571,28 @@ h1 { margin: 0; font: 700 32px/1.1 var(--font-display); letter-spacing: -.02em; 
   onSeg(el.mode, function (v) { mode = v; updateSheet(); });
 
   // Sheet presentation
-  var openSheetEl = null;
+  var openSheetEl = null, sheetEpoch = 0;
   function present(sheet, focusEl) {
     lastFocus = document.activeElement;
     openSheetEl = sheet;
+    var epoch = ++sheetEpoch;
     el.shade.hidden = false; sheet.hidden = false;
     document.body.classList.add("locked");
     sheet.scrollTop = 0;
     requestAnimationFrame(function () { requestAnimationFrame(function () {
+      if (openSheetEl !== sheet || sheetEpoch !== epoch) return;
       el.shade.classList.add("on"); sheet.classList.add("on");
     }); });
-    if (focusEl) setTimeout(function () { focusEl.focus({ preventScroll: true }); }, 60);
+    if (focusEl) setTimeout(function () { if (openSheetEl === sheet && sheetEpoch === epoch) focusEl.focus({ preventScroll: true }); }, 60);
   }
   function dismiss() {
     var sheet = openSheetEl;
     if (!sheet) return false;
-    openSheetEl = null; current = null;
+    openSheetEl = null; current = null; ++sheetEpoch;
+    if (sheet === el.setup) el["f-pin"].value = "";
+    if (sheet === el.sheet) { el["sms-text"].textContent = ""; el.send.removeAttribute("href"); el.copy.disabled = true; }
     sheet.classList.remove("on"); sheet.style.transform = ""; el.shade.classList.remove("on"); el.shade.style.opacity = "";
-    var done = function () { if (!sheet.classList.contains("on")) { sheet.hidden = true; if (!openSheetEl) el.shade.hidden = true; } };
+    var done = function () { if (openSheetEl !== sheet && !sheet.classList.contains("on")) { sheet.hidden = true; if (!openSheetEl) el.shade.hidden = true; } };
     sheet.addEventListener("transitionend", done, { once: true });
     setTimeout(done, 500);
     document.body.classList.remove("locked");
@@ -568,7 +612,7 @@ h1 { margin: 0; font: 700 32px/1.1 var(--font-display); letter-spacing: -.02em; 
     el["person-picker"].hidden = !isButton;
     if (isButton) { person = cfg.family[0] || ""; el["person-name"].value = ""; renderChips(); }
     updateSheet();
-    present(el.sheet, isButton && !person ? el["person-name"] : el.send);
+    present(el.sheet, cfg.example || !cfg.pin ? el.sheet.querySelector("[data-close]") : isButton && !person ? el["person-name"] : el.send);
   }
 
   // Drag-to-dismiss on the grabber, iOS-style: follow the finger, close past 110 px or on a quick flick.
@@ -597,10 +641,11 @@ h1 { margin: 0; font: 700 32px/1.1 var(--font-display); letter-spacing: -.02em; 
   });
 
   el.send.addEventListener("click", function (e) {
-    if (el.send.getAttribute("aria-disabled") === "true") { e.preventDefault(); el["person-name"].focus(); return; }
+    if (cfg.example || el.send.getAttribute("aria-disabled") === "true") { e.preventDefault(); if (!cfg.example && cfg.pin) el["person-name"].focus(); return; }
     haptic("success");
   });
   el.copy.addEventListener("click", function () {
+    if (cfg.example || el.copy.disabled) return;
     var text = el["sms-text"].textContent;
     var done = function () { haptic("success"); toast("Copiado. Envíalo a " + showPhone(cfg.phone)); };
     var fallback = function () {
@@ -621,33 +666,39 @@ h1 { margin: 0; font: 700 32px/1.1 var(--font-display); letter-spacing: -.02em; 
     haptic("light");
     el["f-name"].value = cfg.example ? "" : cfg.name;
     el["f-phone"].value = cfg.example ? "" : showPhone(cfg.phone);
-    el["f-pin"].value = cfg.example ? "" : cfg.pin;
+    el["f-pin"].value = "";
+    el["f-remember"].checked = cfg.remember === true;
     el["f-family"].value = cfg.example ? "" : cfg.family.join(", ");
     el["setup-error"].textContent = "";
     ["f-name", "f-phone", "f-pin"].forEach(function (id) { field(id, false); });
     present(el.setup, null);
   });
   el["setup-clear"].addEventListener("click", function () {
-    store(function (s) { s.removeItem(KEY); });
-    cfg = readConfig(); render(); dismiss(); toast("Datos borrados");
+    var cleared = writeConfig({ remember: false });
+    cfg = demoConfig(); render(); dismiss(); toast(cleared ? "Datos borrados" : "No se pudo borrar el almacenamiento. Bórralo en ajustes del navegador.");
   });
   el["setup-form"].addEventListener("submit", function (e) {
     e.preventDefault();
     var name = el["f-name"].value.trim() || "Tu familiar";
     var phone = cleanPhone(el["f-phone"].value);
-    var pin = el["f-pin"].value.replace(/\s/g, "");
+    var pin = el["f-pin"].value.replace(/\s/g, "") || (!cfg.example && cfg.phone === phone ? cfg.pin : "");
     var family = el["f-family"].value.split(",").map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 6);
     var pinOk = /^\d{4,8}$/.test(pin);
     field("f-phone", !phone); field("f-pin", !pinOk);
     if (!phone) { haptic("error"); el["setup-error"].textContent = "Revisa el teléfono: escribe sus 9 cifras, con o sin +34."; el["f-phone"].focus(); return; }
     if (!pinOk) { haptic("error"); el["setup-error"].textContent = "El PIN son de 4 a 8 cifras. Lo ves en su móvil, en Control remoto por SMS."; el["f-pin"].focus(); return; }
-    var next = { name: name, phone: phone, pin: pin, family: family, example: false };
-    if (!writeConfig(next)) {
-      el["setup-error"].textContent = isIOS ? "Este navegador no deja guardar datos. Sal del modo privado de Safari e inténtalo otra vez." : "No se han podido guardar los datos en " + DEVICE + ".";
-      return;
-    }
-    cfg = next; render(); dismiss(); haptic("success"); toast("Guardado");
+    var next = { name: name, phone: phone, pin: pin, family: family, example: false, remember: el["f-remember"].checked };
+    var saved = writeConfig(next);
+    if (!saved) next.remember = false;
+    cfg = next; render(); dismiss(); haptic("success"); toast(saved ? "Órdenes activas" : "Órdenes activas sin guardar. Revisa el almacenamiento del navegador.");
   });
+
+  window.addEventListener("pagehide", function () {
+    if (!cfg.example) cfg.pin = "";
+    el["f-pin"].value = "";
+    dismiss(); render();
+  });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) { render(); } });
 
   // Compact title bar once the large name scrolls out of view.
   if ("IntersectionObserver" in window) {
